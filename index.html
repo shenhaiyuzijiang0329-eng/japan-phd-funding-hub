@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <title>Japan PhD Funding Hub</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div id="loading" class="loading-screen">正在加载资助工作台…</div>
+
+  <section id="auth-view" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="brand-mark">JP</div>
+      <p class="eyebrow">PRIVATE RESEARCH WORKSPACE</p>
+      <h1>Japan PhD Funding Hub</h1>
+      <p class="muted">日本博士奖学金与科研资助情报中心</p>
+      <div class="privacy-note"><strong>私人登录</strong><br>仅限管理员预先创建的账号。网站不开放公开注册。</div>
+      <form id="login-form">
+        <label for="email">邮箱</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
+        <label for="password">密码</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="输入密码">
+        <button class="btn primary full" type="submit">登录</button>
+      </form>
+      <button id="forgot-password" class="link-button" type="button">忘记密码？发送重置邮件</button>
+      <p id="auth-message" class="message" role="status"></p>
+      <p class="tiny muted">如尚未配置 Supabase，请先阅读压缩包中的 README。</p>
+    </div>
+  </section>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark small-mark">JP</div>
+        <div><strong>Funding Hub</strong><small>日本博士资助情报中心</small></div>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav id="main-nav">
+        <button class="nav-item active" data-page="dashboard">▦ <span>每日情报总览</span></button>
+        <button class="nav-item" data-page="funding">￥ <span>全部资助项目</span></button>
+        <button class="nav-item" data-page="deadlines">▣ <span>申请截止日历</span></button>
+        <button class="nav-item" data-page="jsps">✦ <span>JSPS DC1 / DC2</span></button>
+        <button class="nav-item" data-page="tateisi">◇ <span>立石财团专项</span></button>
+        <button class="nav-item" data-page="tasks">☑ <span>申请准备清单</span></button>
+        <button class="nav-item" data-page="review">✓ <span>公告审核</span></button>
+        <button class="nav-item" data-page="history">▤ <span>日报与变更记录</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="secure-dot"></span> 私人工作区 · 登录后访问
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><span class="muted small">Workspace / </span><strong id="page-title">每日情报总览</strong></div>
+        <div class="top-actions">
+          <span id="user-email" class="user-email"></span>
+          <button id="sign-out" class="btn subtle">退出登录</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading">
+            <div><p class="eyebrow">DAILY INTELLIGENCE</p><h1>博士资助情报总览</h1>
+              <p class="muted">围绕2027年4月大阪大学大学院医学系研究科博士入学，管理生活费、科研经费、截止日期和资格风险。</p></div>
+            <button class="btn primary" id="quick-add">＋ 添加资助项目</button>
+          </div>
+          <div class="alert warning"><strong>重要政策提醒</strong><p>大阪大学BOOST自2027年度起停止新招，不再列为可申请项目。2027 SPRING区分2为科研经费，不是生活费；登记及申请日期请以正式募集要项为准。</p></div>
+          <div class="metrics">
+            <div class="metric"><span>生活费奖学金</span><b id="metric-living">—</b><small>数据库中的项目</small></div>
+            <div class="metric"><span>科研与交流资助</span><b id="metric-research">—</b><small>科研经费及会议访学</small></div>
+            <div class="metric"><span>未来14天截止</span><b id="metric-deadlines">—</b><small>按外部截止日期统计</small></div>
+            <div class="metric"><span>待核实项目</span><b id="metric-review">—</b><small>需要进一步确认资格或公告</small></div>
+          </div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-heading"><h2>近期重要项目</h2><button class="text-button" data-go="funding">查看全部 →</button></div>
+              <div id="recent-items" class="item-list empty-state">数据库尚无项目。可导入模板或手动添加。</div>
+            </div>
+            <div class="panel">
+              <div class="panel-heading"><h2>近期截止日期</h2><button class="text-button" data-go="deadlines">查看日历 →</button></div>
+              <div id="upcoming-deadlines" class="deadline-list empty-state">暂无截止日期记录。</div>
+            </div>
+          </div>
+          <div class="panel profile-panel">
+            <div class="panel-heading"><h2>博士资格基准</h2><span class="status-pill green">已确认的基础信息</span></div>
+            <div class="profile-grid">
+              <div><span>国籍</span><b>中国</b></div>
+              <div><span>入学时间</span><b>2027年4月</b></div>
+              <div><span>学校</span><b>大阪大学</b></div>
+              <div><span>院系</span><b>大学院医学系研究科</b></div>
+              <div><span>课程</span><b>医学四年制博士（待核对正式学籍）</b></div>
+              <div><span>导师</span><b>川上英良</b></div>
+            </div>
+            <p class="tiny muted">出生年月、在留资格、既有政府资助及预计毕业日期尚未提供；系统不会自行推断。</p>
+          </div>
+        </section>
+
+        <section class="page" id="page-funding">
+          <div class="page-heading"><div><p class="eyebrow">FUNDING DATABASE</p><h1>全部资助项目</h1><p class="muted">区分个人生活费、学费减免、科研经费、会议差旅及海外访学。</p></div><button class="btn primary" id="add-item">＋ 添加项目</button></div>
+          <div class="toolbar">
+            <input id="funding-search" type="search" placeholder="搜索项目名称、机构或关键词">
+            <select id="funding-category"><option value="">全部类别</option><option value="生活费奖学金">生活费奖学金</option><option value="学费减免">学费减免</option><option value="科研经费">科研经费</option><option value="会议差旅">会议差旅</option><option value="海外访学">海外访学</option><option value="RA/TA">RA/TA</option></select>
+            <select id="funding-status"><option value="">全部状态</option><option>正式开放</option><option>待公布</option><option>待确认</option><option>已截止</option><option>往年参考</option><option>已排除</option></select>
+          </div>
+          <div id="funding-table" class="table-wrap"><div class="empty-state">尚未导入项目数据。</div></div>
+        </section>
+
+        <section class="page" id="page-deadlines">
+          <div class="page-heading"><div><p class="eyebrow">DEADLINE TRACKER</p><h1>申请截止日历</h1><p class="muted">外部截止与大阪大学校内截止分别记录。未知日期保持“待确认”，不猜测。</p></div></div>
+          <div id="deadline-table" class="table-wrap"><div class="empty-state">暂无截止日期记录。</div></div>
+        </section>
+
+        <section class="page" id="page-jsps">
+          <div class="page-heading"><div><p class="eyebrow">JSPS FELLOWSHIP</p><h1>JSPS DC1 / DC2专项</h1><p class="muted">以2027年4月医学博士入学为起点，按资助年度4月1日在籍月数判断。</p></div></div>
+          <div class="metrics three">
+            <div class="metric"><span>目标申请</span><b>2027年春季</b><small>2028年度募集，日期待正式公布</small></div>
+            <div class="metric"><span>目标类别</span><b>DC1</b><small>医学四年制博士</small></div>
+            <div class="metric"><span>资助开始</span><b>2028年4月</b><small>D2，在籍12个月</small></div>
+          </div>
+          <div class="panel">
+            <h2>资格时间轴</h2>
+            <div class="table-wrap inner"><table><thead><tr><th>申请时间</th><th>申请时学籍</th><th>资助年度</th><th>资助开始时学籍</th><th>目标类别</th></tr></thead><tbody>
+              <tr><td>2027年春季</td><td>约0–2个月 / D1</td><td>2028</td><td>12个月 / D2</td><td><span class="status-pill green">DC1目标</span></td></tr>
+              <tr><td>2028年春季</td><td>约12–14个月 / D2</td><td>2029</td><td>24个月 / D3</td><td><span class="status-pill blue">DC2备选</span></td></tr>
+              <tr><td>2029年春季</td><td>约24–26个月 / D3</td><td>2030</td><td>36个月 / D4</td><td><span class="status-pill blue">DC2备选</span></td></tr>
+            </tbody></table></div>
+            <p class="tiny muted">假设医学四年制博士、学籍无中断且未曾获得JSPS特别研究员资格。正式资格以当年度JSPS募集要项为准。</p>
+          </div>
+          <div class="panel">
+            <h2>官方入口</h2>
+            <p><a href="https://www.jsps.go.jp/j-pd/pd_oubo.html" target="_blank" rel="noopener">JSPS申请资格 ↗</a>　<a href="https://www.jsps.go.jp/j-pd/pd_sin.html" target="_blank" rel="noopener">年度募集要项 ↗</a>　<a href="https://www.jsps.go.jp/j-pd/pd_qa.html" target="_blank" rel="noopener">官方FAQ ↗</a></p>
+          </div>
+        </section>
+
+        <section class="page" id="page-tateisi">
+          <div class="page-heading"><div><p class="eyebrow">DEDICATED TRACKER</p><h1>立石科学技术振兴财团</h1><p class="muted">科研助成与国际交流专项。所有项目均为科研或交流经费，不是个人生活费。</p></div></div>
+          <div class="metrics">
+            <div class="metric"><span>研究助成C</span><b>最高180万</b><small>三年累计参考上限</small></div>
+            <div class="metric"><span>国际会议发表</span><b>最高70万</b><small>前期批次已截止</small></div>
+            <div class="metric"><span>短期海外研究</span><b>最高120万</b><small>30–180天，前期已截止</small></div>
+            <div class="metric"><span>2028年度C</span><b>待公布</b><small>重点关注下一轮</small></div>
+          </div>
+          <div class="panel">
+            <div class="detail-row"><b>研究助成S/A/B</b><span>2027年度本轮已截止；研究范围需符合电子/信息工程及人机协调。</span></div>
+            <div class="detail-row"><b>研究助成C</b><span>博士科研经费；需核对最后资助年度预计取得博士学位等条件。</span></div>
+            <div class="detail-row"><b>国际会议发表</b><span>境外会议、本人发表；会议录用、年龄及所属机构条件以当年度细则为准。</span></div>
+            <div class="detail-row"><b>短期海外研究</b><span>30–180天；需海外接收方及研究计划。居住年限问题存在转载信息差异。</span></div>
+            <div class="detail-row"><b>并给限制</b><span>同一研究内容不得重复资助；研究助成C资助期内不得同时领取立石财团其他助成。</span></div>
+            <p><a href="https://www.tateisi-f.org/research/application.html" target="_blank" rel="noopener">财团官方募集主页 ↗</a></p>
+          </div>
+        </section>
+
+        <section class="page" id="page-tasks">
+          <div class="page-heading"><div><p class="eyebrow">APPLICATION WORKFLOW</p><h1>申请准备清单</h1><p class="muted">记录研究计划、推荐信、资格证明和各项目的后续动作。</p></div><button class="btn primary" id="add-task">＋ 添加任务</button></div>
+          <div id="task-list" class="task-list empty-state">暂无任务。可以添加SPRING、JSPS及奖学金准备事项。</div>
+        </section>
+
+        <section class="page" id="page-review">
+          <div class="page-heading"><div><p class="eyebrow">DAILY DISCOVERY INBOX</p><h1>公告审核</h1><p class="muted">每天自动检索的候选公告先进入这里。核对官方原文后，才发布到正式资助数据库。</p></div><span id="pending-count" class="status-pill amber">待审核 0</span></div>
+          <div class="alert warning"><strong>审核原则</strong><p>搜索标题和摘要只是线索，不是资格证明。请打开官方原文，核实公告年度、金额、对象、博士在籍月数、并给规则及校内/外部截止日期。</p></div>
+          <div id="review-list" class="item-list empty-state">尚无待审核公告。每日自动工作流运行后，候选公告将显示在这里。</div>
+        </section>
+
+        <section class="page" id="page-history">
+          <div class="page-heading"><div><p class="eyebrow">DAILY BRIEF & CHANGELOG</p><h1>日报与变更记录</h1><p class="muted">每次更新保留公告年度、来源链接、核查日期及状态变化。</p></div></div>
+          <div class="panel"><h2>数据导入 / 导出</h2><p class="muted small">可导入JSON项目数据，也可导出当前账户数据作为备份。</p><div class="button-row"><button class="btn" id="import-json">导入JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden><button class="btn" id="export-json">导出备份</button></div></div>
+          <div id="history-list" class="item-list empty-state">暂无更新记录。</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="item-dialog" class="modal">
+    <form id="item-form" method="dialog">
+      <div class="modal-head"><h2>添加资助项目</h2><button class="icon-button" type="button" data-close="item-dialog">×</button></div>
+      <label>项目名称<input name="title" required maxlength="180"></label>
+      <div class="form-grid">
+        <label>类别<select name="category"><option>生活费奖学金</option><option>学费减免</option><option>科研经费</option><option>会议差旅</option><option>海外访学</option><option>RA/TA</option></select></label>
+        <label>申请方式<select name="application_route"><option>本人直接申请</option><option>校内推荐</option><option>导师/研究室申请</option></select></label>
+        <label>金额（原文表述）<input name="amount_text" placeholder="例：12万日元/月"></label>
+        <label>状态<select name="status"><option>待确认</option><option>正式开放</option><option>待公布</option><option>已截止</option><option>往年参考</option><option>已排除</option></select></label>
+        <label>外部截止日期<input name="deadline_external" type="date"></label>
+        <label>校内截止日期<input name="deadline_internal" type="date"></label>
+        <label>最后核查日期<input name="last_verified" type="date"></label>
+        <label>官方链接<input name="source_url" type="url" placeholder="https://..."></label>
+      </div>
+      <label>资格及限制<textarea name="eligibility" rows="3"></textarea></label>
+      <label>备注 / 并给 / 材料<textarea name="notes" rows="3"></textarea></label>
+      <button class="btn primary full" type="submit">保存到私人数据库</button>
+    </form>
+  </dialog>
+
+  <dialog id="task-dialog" class="modal">
+    <form id="task-form" method="dialog">
+      <div class="modal-head"><h2>添加申请任务</h2><button class="icon-button" type="button" data-close="task-dialog">×</button></div>
+      <label>任务内容<input name="title" required maxlength="180"></label>
+      <label>截止日期<input name="due_date" type="date"></label>
+      <label>关联项目（可选）<input name="funding_title" maxlength="180"></label>
+      <button class="btn primary full" type="submit">保存任务</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

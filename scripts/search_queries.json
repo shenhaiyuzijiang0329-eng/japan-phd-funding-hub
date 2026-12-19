@@ -1,0 +1,58 @@
+[
+  {
+    "language": "ja",
+    "query": "site:jsps.go.jp 特別研究員 DC1 DC2 2028年度 募集"
+  },
+  {
+    "language": "ja",
+    "query": "site:osaka-u.ac.jp 奨学金 大学院 医学系研究科 2027年度"
+  },
+  {
+    "language": "ja",
+    "query": "site:itgp.osaka-u.ac.jp/jisedai 2027 SPRING 募集"
+  },
+  {
+    "language": "ja",
+    "query": "site:tateisi-f.org 研究助成 国際交流 2027 2028"
+  },
+  {
+    "language": "ja",
+    "query": "site:jasso.go.jp 留学生 学習奨励費 2027 大学院"
+  },
+  {
+    "language": "ja",
+    "query": "site:mext.go.jp 国費外国人留学生 大学推薦 特別枠 2027"
+  },
+  {
+    "language": "ja",
+    "query": "site:amed.go.jp 公募 2027 医学 研究費 AI ゲノム"
+  },
+  {
+    "language": "ja",
+    "query": "site:jp.china-embassy.gov.cn 日本 国家公派留学 2027 博士"
+  },
+  {
+    "language": "ja",
+    "query": "site:otsukafoundation.org 2027 奨学金 募集"
+  },
+  {
+    "language": "ja",
+    "query": "site:hattori-zaidan.or.jp 2027 奨学金 募集"
+  },
+  {
+    "language": "zh",
+    "query": "site:jp.china-embassy.gov.cn 2027 国家公派 博士 日本 选派"
+  },
+  {
+    "language": "en",
+    "query": "site:jsps.go.jp DC1 DC2 FY2028 application fellowship"
+  },
+  {
+    "language": "en",
+    "query": "site:amed.go.jp 2027 research funding call medical AI genomics"
+  },
+  {
+    "language": "en",
+    "query": "site:osaka-u.ac.jp scholarship doctoral international students 2027"
+  }
+]
